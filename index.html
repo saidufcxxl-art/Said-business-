@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Said Business Pro</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#0b1220;color:white;
+ font-family:Arial,sans-serif;
+ padding:15px 15px 110px;
+}
+header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.logo{
+ background:linear-gradient(135deg,#8b5cf6,#4f46e5);
+ padding:14px;border-radius:16px;font-size:25px;
+}
+h1{font-size:24px;margin:0}
+h2{font-size:21px}
+h3{margin:5px 0 12px}
+small{color:#aab8ce}
+.card{
+ position:relative;background:#172237;
+ border:1px solid #30405b;border-radius:18px;
+ padding:16px;margin:12px 0;
+}
+.hero{background:linear-gradient(120deg,#44317c,#1b3554)}
+.grid,.wallet-grid{
+ display:grid;grid-template-columns:1fr 1fr;gap:10px;
+}
+.big{font-size:24px;font-weight:bold;margin:8px 0;overflow-wrap:anywhere}
+.green{color:#56e3ae}
+.red{color:#ff8794}
+.yellow{color:#ffd166}
+.blue{color:#79b8ff}
+button,input,select,textarea{font:inherit}
+button{
+ border:none;border-radius:12px;background:#7355e8;
+ color:white;padding:13px;font-weight:bold;cursor:pointer;
+}
+button:active{opacity:.7}
+.full{width:100%;margin:5px 0}
+.secondary{background:#293750}
+input,select,textarea{
+ display:block;width:100%;padding:13px;
+ border:1px solid #384963;border-radius:10px;
+ background:#101a2c;color:white;margin:6px 0 14px;
+}
+textarea{resize:vertical}
+label{color:#b8c5da;font-size:14px}
+.line{
+ display:flex;justify-content:space-between;gap:10px;
+ padding:10px 0;border-bottom:1px solid #30405b;
+}
+.line b{text-align:right;overflow-wrap:anywhere}
+section{display:none}
+section.active{display:block}
+nav{
+ position:fixed;bottom:0;left:0;right:0;
+ background:#121d30;border-top:1px solid #30405b;
+ padding:8px 4px calc(8px + env(safe-area-inset-bottom));
+ z-index:10;
+}
+nav div{display:flex;gap:3px}
+nav button{
+ flex:1;background:transparent;color:#acbad1;
+ font-size:11px;padding:8px 2px;min-width:0;
+}
+nav span{display:block;font-size:22px}
+nav button.active{background:#392a65;color:white}
+dialog{
+ background:#172237;color:white;border:1px solid #40516e;
+ border-radius:20px;width:94%;max-width:500px;
+ max-height:85vh;overflow:auto;padding:20px;
+}
+dialog::backdrop{background:#000a}
+.actions{display:flex;gap:8px;margin-top:12px}
+.actions button{flex:1}
+.empty{color:#aab8ce;text-align:center;padding:20px}
+.wallet{
+ text-align:left;background:linear-gradient(120deg,#44317c,#1b3554);
+ border:1px solid #40516e;border-radius:16px;padding:14px;min-width:0;
+}
+.wallet small{display:block;color:#c6d2e7;font-weight:normal}
+.wallet strong{display:block;font-size:22px;margin-top:8px;overflow-wrap:anywhere}
+.delete-btn{background:#b52d45;color:white}
+.edit-btn{background:#294c70;color:#c4e1ff}
+.status{
+ display:inline-block;border-radius:20px;padding:6px 12px;
+ background:#293750;font-size:13px;margin:6px 0;
+}
+.menu-wrap{position:absolute;top:10px;right:10px;z-index:3}
+.menu-btn{
+ background:#293750;width:36px;height:36px;
+ padding:0;font-size:25px;border-radius:10px;
+}
+.menu{
+ position:absolute;right:0;top:40px;background:#24334c;
+ border:1px solid #465775;border-radius:12px;
+ min-width:165px;padding:5px;box-shadow:0 8px 25px #0008;
+}
+.menu button{
+ display:block;width:100%;text-align:left;
+ background:transparent;padding:12px;font-size:14px;
+}
+.menu button:last-child{color:#ff8794}
+.menu[hidden]{display:none}
+.card h3{padding-right:35px}
+.badge{
+ display:inline-block;background:#293750;border-radius:8px;
+ padding:5px 8px;font-size:12px;color:#c6d2e7;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">💼</div>
+ <div>
+  <h1>Said Business Pro</h1>
+  <small>Управление бизнесом</small>
+ </div>
+</header>
+
+<section id="home" class="active">
+ <small>Баланс кассы · все валюты</small>
+ <div class="wallet-grid" id="wallets"></div>
+
+ <div style="margin-top:18px">
+  <label>Валюта статистики</label>
+  <select id="cur">
+   <option value="CNY">CNY — Юань</option>
+   <option value="RUB">RUB — Рубль</option>
+   <option value="USD">USD — Доллар</option>
+   <option value="TJS">TJS — Сомони</option>
+  </select>
+ </div>
+
+ <div class="grid" id="stats"></div>
+ <button class="full" id="quick">＋ Новый заказ</button>
+ <button class="full secondary" id="quickShip">＋ Новая отправка</button>
+ <h2>Последние заказы</h2>
+ <div id="recent"></div>
+</section>
+
+<section id="clients">
+ <h2>Мои клиенты</h2>
+ <button class="full" id="addClient">＋ Добавить клиента</button>
+ <input id="search" placeholder="Поиск по имени или телефону">
+ <div id="clientList"></div>
+</section>
+
+<section id="detail">
+ <button class="secondary" id="back">← Все клиенты</button>
+ <div id="detailBody"></div>
+</section>
+
+<section id="orders">
+ <h2>Заказы</h2>
+ <button class="full" id="newOrder">＋ Новый заказ</button>
+ <input id="orderSearch" placeholder="Поиск товара или клиента">
+ <div id="orderList"></div>
+</section>
+
+<section id="shipments">
+ <h2>📦 Отправки</h2>
+ <button class="full" id="newShipment">＋ Добавить отправку</button>
+ <input id="shipSearch" placeholder="Клиент, товар или трек-код">
+
+ <select id="shipFilter">
+  <option value="">Все статусы</option>
+  <option>Ожидает отправки</option>
+  <option>Отправлено</option>
+  <option>В пути</option>
+  <option>Доставлено</option>
+  <option>Проблема с доставкой</option>
+ </select>
+
+ <div id="shipList"></div>
+</section>
+
+<section id="cash">
+ <h2>💰 Приход — расход</h2>
+ <div class="wallet-grid" id="cashWallets"></div>
+ <button class="full" id="cashAdd">＋ Приход / расход</button>
+
+ <select id="cashFilter">
+  <option value="">Все валюты</option>
+  <option value="CNY">CNY — Юань</option>
+  <option value="RUB">RUB — Рубль</option>
+  <option value="USD">USD — Доллар</option>
+  <option value="TJS">TJS — Сомони</option>
+ </select>
+
+ <div id="cashList"></div>
+
+ <div class="card">
+  <h3>Резервная копия</h3>
+  <button class="full secondary" id="backup">Скачать данные</button>
+  <label>Восстановить копию</label>
+  <input type="file" id="restore" accept=".json">
+ </div>
+</section>
+
+<section id="walletDetail">
+ <button class="secondary" id="walletBack">← Назад</button>
+ <div id="walletBody"></div>
+</section>
+
+<nav>
+ <div>
+  <button data-page="home" class="active"><span>🏠</span>Главная</button>
+  <button data-page="clients"><span>👥</span>Клиенты</button>
+  <button data-page="orders"><span>📋</span>Заказы</button>
+  <button data-page="shipments"><span>📦</span>Отправки</button>
+  <button data-page="cash"><span>💰</span>Касса</button>
+ </div>
+</nav>
+
+<dialog id="modal">
+ <form id="form">
+  <h2 id="modalTitle"></h2>
+  <div id="fields"></div>
+  <div class="actions">
+   <button type="button" class="secondary" id="cancel">Отмена</button>
+   <button type="submit">Сохранить</button>
+  </div>
+ </form>
+</dialog>
+
+<dialog id="deleteDialog">
+ <h2>🗑 Удаление</h2>
+ <p id="deleteMessage"></p>
+ <div class="actions">
+  <button type="button" class="secondary" id="deleteCancel">Отмена</button>
+  <button type="button" class="delete-btn" id="deleteConfirm">Удалить</button>
+ </div>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+const key="saidBusiness_v2";
+
+const currenciesList=["CNY","RUB","USD","TJS"];
+
+const names={
+ CNY:"Юань",RUB:"Рубль",USD:"Доллар",TJS:"Сомони"
+};
+
+const symbols={
+ CNY:"¥",RUB:"₽",USD:"$",TJS:"сом."
+};
+
+const statuses=[
+ "Ожидает отправки",
+ "Отправлено",
+ "В пути",
+ "Доставлено",
+ "Проблема с доставкой"
+];
+
+const statusColors={
+ "Ожидает отправки":"yellow",
+ "Отправлено":"blue",
+ "В пути":"yellow",
+ "Доставлено":"green",
+ "Проблема с доставкой":"red"
+};
+
+let db={
+ currency:"CNY",
+ clients:[],
+ orders:[],
+ transactions:[],
+ shipments:[]
+};
+
+let current=null;
+let currentWallet="CNY";
+let walletReturn="home";
+let activePage="home";
+let submit=null;
+let deleteTarget=null;
+
+try{
+ const saved=JSON.parse(localStorage.getItem(key));
+ if(saved&&Array.isArray(saved.clients)&&
+ Array.isArray(saved.orders)&&Array.isArray(saved.transactions)){
+  db=saved;
+ }
+}catch(e){}
+
+if(!Array.isArray(db.shipments))db.shipments=[];
+if(!currenciesList.includes(db.currency))db.currency="CNY";
+
+const uid=()=>Date.now().toString(36)+
+ Math.random().toString(36).slice(2,10);
+
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+const num=v=>Number(v)||0;
+
+const fmt=(n,c="CNY")=>num(n).toLocaleString(
+ "ru-RU",{maximumFractionDigits:2}
+)+" "+(symbols[c]||c);
+
+function today(){
+ const d=new Date();
+ return [
+  d.getFullYear(),
+  String(d.getMonth()+1).padStart(2,"0"),
+  String(d.getDate()).padStart(2,"0")
+ ].join("-");
+}
+
+const dt=d=>d&&!isNaN(new Date(d))
+ ?new Date(d).toLocaleDateString("ru-RU")
+ :"Дата не указана";
+
+const client=id=>db.clients.find(c=>c.id===id);
+const order=id=>db.orders.find(o=>o.id===id);
+
+const sum=a=>a.reduce((s,t)=>s+num(t.amount),0);
+
+const paid=id=>sum(db.transactions.filter(
+ t=>t.order===id&&t.type==="income"
+));
+
+const line=(a,b,cls="")=>`
+ <div class="line">
+  <span>${a}</span>
+  <b class="${cls}">${b}</b>
+ </div>`;
+
+function walletStats(c){
+ const ts=db.transactions.filter(t=>t.c===c);
+ const income=sum(ts.filter(t=>t.type==="income"));
+ const expense=sum(ts.filter(t=>t.type==="expense"));
+ return {income,expense,balance:income-expense};
+}
+
+function save(){
+ try{
+  localStorage.setItem(key,JSON.stringify(db));
+ }catch(e){
+  alert("Не удалось сохранить данные. Сделайте резервную копию.");
+ }
+ render();
+}
+
+function go(p){
+ activePage=p;
+ closeMenus();
+
+ document.querySelectorAll("section").forEach(s=>{
+  s.classList.toggle("active",s.id===p);
+ });
+
+ const navPage=p==="detail"?"clients":
+ p==="walletDetail"?"cash":p;
+
+ document.querySelectorAll("nav button").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===navPage);
+ });
+
+ render();
+ window.scrollTo(0,0);
+}
+
+document.querySelectorAll("nav button").forEach(b=>{
+ b.onclick=()=>go(b.dataset.page);
+});
+
+/* МЕНЮ ТРИ ТОЧКИ */
+
+function menu(type,id){
+ return `
+ <div class="menu-wrap">
+  <button type="button" class="menu-btn"
+   onclick="toggleMenu(event,this)">⋮</button>
+  <div class="menu" hidden>
+   <button type="button"
+    onclick="editItem('${type}','${id}')">
+    ✏️ Редактировать
+   </button>
+   <button type="button"
+    onclick="deleteItem('${type}','${id}')">
+    🗑 Удалить
+   </button>
+  </div>
+ </div>`;
+}
+
+function closeMenus(){
+ document.querySelectorAll(".menu").forEach(m=>{
+  m.hidden=true;
+ });
+}
+
+function toggleMenu(e,b){
+ e.stopPropagation();
+ const m=b.nextElementSibling;
+ const wasHidden=m.hidden;
+ closeMenus();
+ m.hidden=!wasHidden;
+}
+
+document.addEventListener("click",closeMenus);
+
+function editItem(type,id){
+ closeMenus();
+ if(type==="client")clientForm(id);
+ if(type==="order")orderForm(null,id);
+ if(type==="shipment")shipmentForm(id);
+ if(type==="transaction")transactionForm(id);
+}
+
+/* УДАЛЕНИЕ */
+
+function deleteItem(type,id){
+ closeMenus();
+
+ let item=null;
+ let message="";
+
+ if(type==="client"){
+  item=client(id);
+  if(!item)return;
+  message="Удалить клиента «"+item.name+
+  "» вместе со всеми его заказами, отправками и платежами?";
+ }
+
+ if(type==="order"){
+  item=order(id);
+  if(!item)return;
+  message="Удалить заказ «"+item.product+
+  "» вместе со связанными платежами и отправками?";
+ }
+
+ if(type==="shipment"){
+  item=db.shipments.find(x=>x.id===id);
+  if(!item)return;
+  message="Удалить отправку «"+item.product+
+  "» и связанный расход доставки?";
+ }
+
+ if(type==="transaction"){
+  item=db.transactions.find(x=>x.id===id);
+  if(!item)return;
+
+  if(item.auto&&item.shipment){
+   alert("Этот расход связан с отправкой. Удали отправку или измени стоимость доставки.");
+   return;
+  }
+
+  message="Удалить операцию «"+item.description+"»?";
+ }
+
+ if(!item)return;
+
+ deleteTarget={type,id};
+ $("deleteMessage").textContent=message;
+ $("deleteDialog").showModal();
+}
+
+$("deleteCancel").onclick=()=>{
+ deleteTarget=null;
+ $("deleteDialog").close();
+};
+
+$("deleteDialog").addEventListener("cancel",()=>{
+ deleteTarget=null;
+});
+
+$("deleteConfirm").onclick=()=>{
+ if(!deleteTarget)return;
+ const {type,id}=deleteTarget;
+
+ if(type==="client"){
+  const orderIds=new Set(
+   db.orders.filter(o=>o.client===id).map(o=>o.id)
+  );
+
+  const shipIds=new Set(
+   db.shipments.filter(s=>
+    s.client===id||orderIds.has(s.order)
+   ).map(s=>s.id)
+  );
+
+  db.transactions=db.transactions.filter(t=>
+   t.client!==id&&!orderIds.has(t.order)&&
+   !shipIds.has(t.shipment)
+  );
+
+  db.orders=db.orders.filter(o=>o.client!==id);
+  db.shipments=db.shipments.filter(s=>!shipIds.has(s.id));
+  db.clients=db.clients.filter(c=>c.id!==id);
+  current=null;
+ }
+
+ if(type==="order"){
+  const shipIds=new Set(
+   db.shipments.filter(s=>s.order===id).map(s=>s.id)
+  );
+
+  db.transactions=db.transactions.filter(t=>
+   t.order!==id&&!shipIds.has(t.shipment)
+  );
+
+  db.shipments=db.shipments.filter(s=>s.order!==id);
+  db.orders=db.orders.filter(o=>o.id!==id);
+ }
+
+ if(type==="shipment"){
+  db.shipments=db.shipments.filter(s=>s.id!==id);
+  db.transactions=db.transactions.filter(t=>t.shipment!==id);
+ }
+
+ if(type==="transaction"){
+  db.transactions=db.transactions.filter(t=>t.id!==id);
+ }
+
+ deleteTarget=null;
+ $("deleteDialog").close();
+
+ save();
+
+ if(type==="client"&&activePage==="detail")go("clients");
+};
+
+/* ОКНА */
+
+function modal(title,html,fn){
+ $("form").oninput=null;
+ $("form").onchange=null;
+ $("modalTitle").textContent=title;
+ $("fields").innerHTML=html;
+ submit=fn;
+ if(!$("modal").open)$("modal").showModal();
+}
+
+$("cancel").onclick=()=>$("modal").close();
+
+$("form").onsubmit=e=>{
+ e.preventDefault();
+ if(submit&&submit(new FormData(e.target))!==false){
+  $("modal").close();
+ }
+};
+
+const field=(label,name,type="text",value="",required=true)=>`
+ <label>${label}
+  <input name="${name}" type="${type}"
+   value="${esc(value)}" ${required?"required":""}
+   ${type==="number"?'min="0" step="any"':""}>
+ </label>`;
+
+function currencies(c){
+ return `
+ <label>Валюта
+  <select name="c">
+   ${currenciesList.map(x=>`
+    <option value="${x}" ${x===c?"selected":""}>
+     ${x} — ${names[x]}
+    </option>`).join("")}
+  </select>
+ </label>`;
+}
+
+function clientSelect(id=""){
+ return `
+ <label>Клиент
+  <select name="client" required>
+   <option value="">Выберите клиента</option>
+   ${db.clients.map(c=>`
+    <option value="${esc(c.id)}" ${c.id===id?"selected":""}>
+     ${esc(c.name)}
+    </option>`).join("")}
+  </select>
+ </label>`;
+}
+
+function orderSelect(clientId,id=""){
+ return `
+ <label>Связанный заказ
+  <select name="order">
+   <option value="">Без заказа</option>
+   ${db.orders.filter(o=>o.client===clientId).map(o=>`
+    <option value="${esc(o.id)}" ${o.id===id?"selected":""}>
+     ${esc(o.product)} · ${o.qty} шт.
+    </option>`).join("")}
+  </select>
+ </label>`;
+}
+
+/* КЛИЕНТЫ */
+
+function clientForm(id=null){
+ const c=client(id);
+
+ modal(c?"Редактировать клиента":"Новый клиент",
+  field("Имя клиента","name","text",c?.name||"")+
+  field("Телефон","phone","tel",c?.phone||"",false),
+  f=>{
+   const name=f.get("name").trim();
+   if(!name){alert("Введите имя");return false;}
+
+   const data={name,phone:f.get("phone").trim()};
+
+   if(c)Object.assign(c,data);
+   else db.clients.push({id:uid(),...data});
+
+   save();
+  }
+ );
+}
+
+$("addClient").onclick=()=>clientForm();
+$("search").oninput=renderClients;
+$("back").onclick=()=>go("clients");
+
+function openClient(id){
+ current=id;
+ go("detail");
+}
+
+function renderClients(){
+ const q=$("search").value.toLowerCase().trim();
+
+ $("clientList").innerHTML=db.clients.filter(c=>
+  (c.name+" "+c.phone).toLowerCase().includes(q)
+ ).map(c=>{
+  const os=db.orders.filter(o=>o.client===c.id);
+  const ss=db.shipments.filter(s=>s.client===c.id);
+
+  return `
+   <div class="card">
+    ${menu("client",c.id)}
+    <div onclick="openClient('${c.id}')"
+     style="cursor:pointer;padding-right:30px">
+     <h3>👤 ${esc(c.name)} ›</h3>
+     <small>📞 ${esc(c.phone||"Телефон не указан")}</small>
+     <p>Заказов: ${os.length} · Отправок: ${ss.length}</p>
+    </div>
+    <button class="full secondary"
+     onclick="openClient('${c.id}')">Открыть клиента</button>
+   </div>`;
+ }).join("")||'<div class="empty">Клиентов пока нет</div>';
+}
+
+/* ЗАКАЗЫ */
+
+function orderForm(clientId=null,id=null){
+ const o=order(id);
+ const selected=o?.client||clientId||"";
+
+ modal(o?"Редактировать заказ":"Новый заказ",
+  clientSelect(selected)+
+  `<button type="button" class="full secondary"
+   id="inlineClient">＋ Новый клиент</button>`+
+  field("Товар","product","text",o?.product||"")+
+  field("Количество","qty","number",o?.qty||1)+
+  field("Закупка за штуку","cost","number",o?.cost||0)+
+  field("Другие расходы","extra","number",o?.extra||0)+
+  field("Цена продажи за штуку","sale","number",o?.sale||0)+
+  currencies(o?.c||db.currency)+
+  field("Дата заказа","date","date",o?.date?.slice(0,10)||today())+
+  `<div class="card" id="preview"></div>`,
+  f=>{
+   const q=num(f.get("qty"));
+   const c=client(f.get("client"));
+   const product=f.get("product").trim();
+
+   if(!c||!product||!Number.isInteger(q)||q<1){
+    alert("Проверьте клиента, товар и количество");
+    return false;
+   }
+
+   const cost=num(f.get("cost"));
+   const extra=num(f.get("extra"));
+   const sale=num(f.get("sale"));
+   const currency=f.get("c");
+
+   if(o&&currency!==o.c&&
+    db.transactions.some(t=>t.order===o.id)){
+    alert("Нельзя менять валюту заказа с платежами.");
+    return false;
+   }
+
+   const revenue=q*sale;
+
+   if(o&&revenue<paid(o.id)){
+    alert("Сумма заказа меньше уже полученной оплаты.");
+    return false;
+   }
+
+   if(o&&c.id!==o.client&&
+    db.shipments.some(s=>s.order===o.id)){
+    alert("Сначала измените связанные отправки.");
+    return false;
+   }
+
+   const data={
+    client:c.id,product,qty:q,cost,extra,sale,
+    c:currency,date:f.get("date")+"T12:00:00",
+    revenue,total:q*cost+extra,
+    profit:revenue-q*cost-extra,shipping:0
+   };
+
+   if(o)Object.assign(o,data);
+   else db.orders.push({id:uid(),...data});
+
+   save();
+  }
+ );
+
+ $("inlineClient").onclick=()=>{
+  const draft=Object.fromEntries(new FormData($("form")));
+
+  modal("Новый клиент",
+   field("Имя клиента","name")+
+   field("Телефон","phone","tel","",false),
+   f=>{
+    const name=f.get("name").trim();
+    if(!name)return false;
+    const newId=uid();
+
+    db.clients.push({
+     id:newId,name,phone:f.get("phone").trim()
+    });
+
+    save();
+
+    setTimeout(()=>{
+     orderForm(newId,id);
+     Object.entries(draft).forEach(([k,v])=>{
+      if(k==="client")return;
+      const el=$("form").elements.namedItem(k);
+      if(el)el.value=v;
+     });
+     $("form").dispatchEvent(new Event("input"));
+    },0);
+   }
+  );
+ };
+
+ const update=()=>{
+  const f=new FormData($("form"));
+  const q=num(f.get("qty"));
+  const total=q*num(f.get("cost"))+num(f.get("extra"));
+  const revenue=q*num(f.get("sale"));
+  const c=f.get("c");
+
+  $("preview").innerHTML=
+   line("Себестоимость без доставки",fmt(total,c))+
+   line("Сумма продажи",fmt(revenue,c))+
+   line("Прибыль до доставки",fmt(revenue-total,c),
+    revenue>=total?"green":"red")+
+   `<small>Доставка учитывается в разделе «Отправки».</small>`;
+ };
+
+ $("form").oninput=update;
+ update();
+}
+
+$("quick").onclick=()=>orderForm();
+$("newOrder").onclick=()=>orderForm();
+$("orderSearch").oninput=renderOrders;
+
+function orderStats(o){
+ const shipments=db.shipments.filter(s=>s.order===o.id);
+
+ const delivery=db.transactions.filter(t=>
+  t.order===o.id&&t.shipment&&t.type==="expense"
+ );
+
+ const same=sum(delivery.filter(t=>t.c===o.c));
+
+ const otherAmounts=currenciesList.filter(c=>c!==o.c)
+ .map(c=>({
+  c,amount:sum(delivery.filter(t=>t.c===c))
+ })).filter(x=>x.amount>0);
+
+ const base=num(o.qty)*num(o.cost)+num(o.extra);
+ const revenue=num(o.qty)*num(o.sale);
+
+ return {
+  shipments,same,otherAmounts,base,revenue,
+  profit:revenue-base-same
+ };
+}
+
+function orderCard(o){
+ const p=paid(o.id);
+ const st=orderStats(o);
+ const ts=db.transactions.filter(t=>t.order===o.id);
+
+ return `
+ <div class="card">
+  ${menu("order",o.id)}
+  <h3>${esc(o.product)}</h3>
+  <small>${esc(client(o.client)?.name||"Клиент")} · ${dt(o.date)}</small>
+
+  ${line("Количество",esc(o.qty)+" шт.")}
+  ${line("Закупка за 1 шт.",fmt(o.cost,o.c))}
+  ${line("Другие расходы",fmt(o.extra,o.c))}
+  ${line("Себестоимость без доставки",fmt(st.base,o.c))}
+  ${line("Доставка",fmt(st.same,o.c))}
+
+  ${st.otherAmounts.map(x=>
+   line("Доставка в другой валюте",fmt(x.amount,x.c))
+  ).join("")}
+
+  ${line("Цена продажи за 1 шт.",fmt(o.sale,o.c))}
+  ${line("Сумма заказа",fmt(st.revenue,o.c))}
+  ${line("Оплачено",fmt(p,o.c),"green")}
+  ${line("Остаток долга",fmt(Math.max(0,st.revenue-p),o.c),"red")}
+  ${line("Прибыль с учтённой доставкой",fmt(st.profit,o.c),
+   st.profit>=0?"green":"red")}
+
+  ${st.otherAmounts.length?
+   '<small>Расходы в других валютах не вычтены из прибыли.</small>':""}
+
+  <h3 style="margin-top:15px">История платежей</h3>
+
+  ${ts.map(t=>line(
+   dt(t.date)+" · "+(t.type==="income"?"Приход":"Расход"),
+   fmt(t.amount,t.c),t.type==="income"?"green":"red"
+  )).join("")||"<small>Платежей нет</small>"}
+
+  ${p<st.revenue?`
+   <button class="full" onclick="payment('${o.id}','income')">
+    ＋ Принять оплату
+   </button>`:""}
+
+  <button class="full secondary"
+   onclick="payment('${o.id}','expense')">
+   ＋ Другой расход
+  </button>
+
+  <button class="full secondary"
+   onclick="shipmentForm(null,'${o.client}','${o.id}')">
+   📦 Создать отправку
+  </button>
+
+  <button class="full delete-btn"
+   onclick="deleteItem('order','${o.id}')">
+   🗑 Удалить заказ
+  </button>
+ </div>`;
+}
+
+function renderOrders(){
+ const q=$("orderSearch").value.toLowerCase().trim();
+
+ $("orderList").innerHTML=[...db.orders].reverse().filter(o=>
+  (o.product+" "+(client(o.client)?.name||""))
+   .toLowerCase().includes(q)
+ ).map(orderCard).join("")||
+ '<div class="empty">Заказов пока нет</div>';
+}
+
+/* ПЛАТЕЖИ */
+
+function payment(id,type){
+ const o=order(id);
+ if(!o)return;
+
+ const rem=num(o.qty)*num(o.sale)-paid(id);
+
+ modal(type==="income"?"Оплата клиента":"Расход по заказу",
+  `<p>${esc(o.product)} · ${esc(client(o.client)?.name||"")}</p>`+
+  field("Сумма ("+o.c+")","amount","number",
+   type==="income"?Math.max(0,rem):0)+
+  field("Дата","date","date",today()),
+  f=>{
+   const amount=num(f.get("amount"));
+
+   if(amount<=0||(type==="income"&&amount>rem)){
+    alert("Проверьте сумму");
+    return false;
+   }
+
+   db.transactions.push({
+    id:uid(),order:id,client:o.client,type,amount,c:o.c,
+    description:(type==="income"?"Оплата: ":"Расход: ")+o.product,
+    date:f.get("date")+"T12:00:00"
+   });
+
+   save();
+  }
+ );
+}
+
+/* ОТПРАВКИ */
+
+function shipmentForm(id=null,clientId=null,orderId=null){
+ const s=db.shipments.find(x=>x.id===id);
+ const selected=s?.client||clientId||"";
+ const selectedOrder=s?.order||orderId||"";
+ const o=order(selectedOrder);
+
+ modal(s?"Редактировать отправку":"Новая отправка",
+  clientSelect(selected)+
+  `<div id="shipOrderField">${orderSelect(selected,selectedOrder)}</div>`+
+  `<button type="button" class="full secondary"
+   id="shipAddClient">＋ Новый клиент</button>`+
+  field("Телефон клиента","phone","tel",
+   s?.phone||client(selected)?.phone||"",false)+
+  field("Название товара","product","text",s?.product||o?.product||"")+
+  field("Вес в кг","weight","number",s?.weight||"")+
+  field("Дата отправки","date","date",s?.date?.slice(0,10)||today())+
+  field("Трек-код","track","text",s?.track||"",false)+
+  field("Стоимость доставки","delivery","number",s?.delivery||0)+
+  currencies(s?.c||o?.c||db.currency)+
+  `<label>Статус доставки
+   <select name="status">
+    ${statuses.map(st=>`
+     <option ${st===(s?.status||statuses[0])?"selected":""}>
+      ${st}
+     </option>`).join("")}
+   </select>
+  </label>
+  <label>Комментарий
+   <textarea name="comment" rows="3">${esc(s?.comment||"")}</textarea>
+  </label>
+  <small>При статусе «Отправлено», «В пути», «Доставлено»
+   или «Проблема с доставкой» стоимость доставки
+   автоматически записывается в расходы.</small>`,
+  f=>{
+   const c=client(f.get("client"));
+   const product=f.get("product").trim();
+   const weight=num(f.get("weight"));
+   const delivery=num(f.get("delivery"));
+   const linkedOrder=f.get("order")||"";
+
+   if(!c||!product||weight<=0){
+    alert("Проверьте клиента, товар и вес");
+    return false;
+   }
+
+   if(linkedOrder&&order(linkedOrder)?.client!==c.id){
+    alert("Выберите заказ этого клиента");
+    return false;
+   }
+
+   const data={
+    id:s?.id||uid(),client:c.id,order:linkedOrder,
+    name:c.name,phone:f.get("phone").trim(),product,weight,
+    date:f.get("date"),track:f.get("track").trim(),
+    delivery,c:f.get("c"),status:f.get("status"),
+    comment:f.get("comment").trim()
+   };
+
+   if(s)Object.assign(s,data);
+   else db.shipments.push(data);
+
+   syncShipment(data);
+   save();
+  }
+ );
+
+ const form=$("form");
+ const select=form.elements.namedItem("client");
+ const phone=form.elements.namedItem("phone");
+ const product=form.elements.namedItem("product");
+
+ select.onchange=()=>{
+  phone.value=client(select.value)?.phone||"";
+  $("shipOrderField").innerHTML=orderSelect(select.value);
+ };
+
+ form.onchange=e=>{
+  if(e.target.name==="order"){
+   const chosen=order(e.target.value);
+   if(chosen){
+    product.value=chosen.product;
+    form.elements.namedItem("c").value=chosen.c;
+   }
+  }
+ };
+
+ $("shipAddClient").onclick=()=>{
+  const draft=Object.fromEntries(new FormData(form));
+
+  modal("Новый клиент",
+   field("Имя клиента","name")+
+   field("Телефон","phone","tel","",false),
+   f=>{
+    const name=f.get("name").trim();
+    if(!name)return false;
+    const newId=uid();
+
+    db.clients.push({
+     id:newId,name,phone:f.get("phone").trim()
+    });
+
+    save();
+
+    setTimeout(()=>{
+     shipmentForm(id,newId);
+     Object.entries(draft).forEach(([k,v])=>{
+      if(k==="client"||k==="phone"||k==="order")return;
+      const el=$("form").elements.namedItem(k);
+      if(el)el.value=v;
+     });
+    },0);
+   }
+  );
+ };
+}
+
+/* АВТОМАТИЧЕСКИЙ РАСХОД ДОСТАВКИ */
+
+function syncShipment(s){
+ const existing=db.transactions.find(
+  t=>t.shipment===s.id&&t.auto===true
+ );
+
+ const sent=[
+  "Отправлено","В пути","Доставлено",
+  "Проблема с доставкой"
+ ].includes(s.status);
+
+ if(!sent||num(s.delivery)<=0){
+  db.transactions=db.transactions.filter(t=>
+   !(t.shipment===s.id&&t.auto===true)
+  );
+  return;
+ }
+
+ const data={
+  id:existing?.id||uid(),shipment:s.id,
+  order:s.order||"",client:s.client,auto:true,
+  type:"expense",amount:num(s.delivery),c:s.c||"CNY",
+  description:"Доставка: "+s.product+" · "+
+   (client(s.client)?.name||s.name||""),
+  date:s.date+"T12:00:00"
+ };
+
+ if(existing){
+  Object.assign(existing,data);
+  db.transactions=db.transactions.filter(t=>
+   !(t.shipment===s.id&&t.auto===true&&t.id!==existing.id)
+  );
+ }else{
+  db.transactions.push(data);
+ }
+}
+
+$("newShipment").onclick=()=>shipmentForm();
+$("quickShip").onclick=()=>shipmentForm();
+$("shipSearch").oninput=renderShipments;
+$("shipFilter").onchange=renderShipments;
+
+function shipmentCard(s){
+ const name=client(s.client)?.name||s.name||"Клиент";
+ const o=order(s.order);
+
+ return `
+ <div class="card">
+  ${menu("shipment",s.id)}
+  <h3>📦 ${esc(s.product)}</h3>
+
+  <div class="status ${statusColors[s.status]||""}">
+   ${esc(s.status)}
+  </div>
+
+  ${line("Клиент",esc(name))}
+  ${line("Телефон",esc(s.phone||"Не указан"))}
+  ${line("Заказ",esc(o?.product||"Не связан"))}
+  ${line("Вес",esc(s.weight)+" кг")}
+  ${line("Дата отправки",dt(s.date))}
+  ${line("Трек-код",esc(s.track||"Не указан"))}
+  ${line("Стоимость доставки",fmt(s.delivery,s.c||"CNY"),"red")}
+  ${line("Комментарий",esc(s.comment||"—"))}
+
+  <button class="full secondary"
+   onclick="shipmentForm('${s.id}')">
+   ✏️ Изменить отправку
+  </button>
+
+  <button class="full delete-btn"
+   onclick="deleteItem('shipment','${s.id}')">
+   🗑 Удалить отправку
+  </button>
+ </div>`;
+}
+
+function renderShipments(){
+ const q=$("shipSearch").value.toLowerCase().trim();
+ const status=$("shipFilter").value;
+
+ $("shipList").innerHTML=[...db.shipments].reverse().filter(s=>{
+  const name=client(s.client)?.name||s.name||"";
+  return (name+" "+s.product+" "+(s.track||"")+" "+(s.phone||""))
+   .toLowerCase().includes(q)&&(!status||s.status===status);
+ }).map(shipmentCard).join("")||
+ '<div class="empty">Отправок пока нет</div>';
+}
+
+/* КАССА */
+
+function renderWallets(){
+ const html=currenciesList.map(c=>`
+  <button class="wallet" onclick="openWallet('${c}')">
+   <small>${names[c]} · ${c} ›</small>
+   <strong>${fmt(walletStats(c).balance,c)}</strong>
+  </button>`).join("");
+
+ $("wallets").innerHTML=html;
+ $("cashWallets").innerHTML=html;
+}
+
+function openWallet(c){
+ walletReturn=activePage;
+ currentWallet=c;
+ go("walletDetail");
+}
+
+$("walletBack").onclick=()=>go(walletReturn);
+
+function transactionForm(id){
+ const t=db.transactions.find(x=>x.id===id);
+ if(!t)return;
+
+ if(t.auto&&t.shipment){
+  shipmentForm(t.shipment);
+  return;
+ }
+
+ const o=order(t.order);
+
+ modal("Редактировать операцию",
+  `<label>Тип
+   <select name="type">
+    <option value="income" ${t.type==="income"?"selected":""}>Приход</option>
+    <option value="expense" ${t.type==="expense"?"selected":""}>Расход</option>
+   </select>
+  </label>`+
+  field("Сумма","amount","number",t.amount)+
+  field("Описание","desc","text",t.description)+
+  currencies(t.c)+
+  field("Дата","date","date",(t.date||today()).slice(0,10)),
+  f=>{
+   const amount=num(f.get("amount"));
+   const type=f.get("type");
+
+   if(amount<=0||!f.get("desc").trim())return false;
+
+   if(o){
+    if(f.get("c")!==o.c||type!==t.type){
+     alert("Для операции заказа нельзя менять валюту или тип.");
+     return false;
+    }
+
+    if(type==="income"&&
+     paid(o.id)-num(t.amount)+amount>
+     num(o.qty)*num(o.sale)){
+     alert("Оплата превышает сумму заказа.");
+     return false;
+    }
+   }
+
+   Object.assign(t,{
+    type,amount,description:f.get("desc").trim(),
+    c:f.get("c"),date:f.get("date")+"T12:00:00"
+   });
+
+   save();
+  }
+ );
+}
+
+function transactionCard(t){
+ return `
+ <div class="card">
+  ${menu("transaction",t.id)}
+  <h3>${esc(t.description)}</h3>
+
+  <div class="big ${t.type==="income"?"green":"red"}">
+   ${t.type==="income"?"+":"−"}${fmt(t.amount,t.c)}
+  </div>
+
+  <small>
+   ${t.type==="income"?"Приход":"Расход"} · ${dt(t.date)}
+  </small>
+
+  ${t.auto?
+   '<p><span class="badge">Автоматически · доставка</span></p>':""}
+
+  ${t.order?
+   `<p><small>Заказ: ${esc(order(t.order)?.product||"")}</small></p>`:""}
+
+  ${!t.auto?`
+   <button class="full delete-btn"
+    onclick="deleteItem('transaction','${t.id}')">
+    🗑 Удалить операцию
+   </button>`:""}
+ </div>`;
+}
+
+function renderWalletDetail(){
+ const c=currentWallet;
+ const w=walletStats(c);
+ const ts=db.transactions.filter(t=>t.c===c).reverse();
+
+ $("walletBody").innerHTML=`
+ <div class="card hero">
+  <small>Касса · ${names[c]} (${c})</small>
+  <div class="big">${fmt(w.balance,c)}</div>
+ </div>
+
+ <div class="grid">
+  <div class="card">
+   <small>Приход</small>
+   <div class="big green">${fmt(w.income,c)}</div>
+  </div>
+  <div class="card">
+   <small>Расход</small>
+   <div class="big red">${fmt(w.expense,c)}</div>
+  </div>
+ </div>
+
+ <button class="full" onclick="cashForm('${c}','income')">
+  ＋ Приход
+ </button>
+
+ <button class="full secondary" onclick="cashForm('${c}','expense')">
+  − Расход
+ </button>
+
+ <h2>История операций</h2>
+
+ ${ts.map(transactionCard).join("")||
+ '<div class="empty">Операций пока нет</div>'}`;
+}
+
+function cashForm(c=db.currency,type="income"){
+ modal("Операция кассы",
+  `<label>Тип
+   <select name="type">
+    <option value="income" ${type==="income"?"selected":""}>Приход</option>
+    <option value="expense" ${type==="expense"?"selected":""}>Расход</option>
+   </select>
+  </label>`+
+  field("Сумма","amount","number")+
+  field("Описание","desc")+
+  currencies(c)+
+  field("Дата","date","date",today()),
+  f=>{
+   const amount=num(f.get("amount"));
+   const desc=f.get("desc").trim();
+
+   if(amount<=0||!desc){
+    alert("Введите сумму и описание");
+    return false;
+   }
+
+   db.transactions.push({
+    id:uid(),type:f.get("type"),amount,description:desc,
+    c:f.get("c"),date:f.get("date")+"T12:00:00"
+   });
+
+   save();
+  }
+ );
+}
+
+$("cashAdd").onclick=()=>cashForm();
+$("cashFilter").onchange=renderCash;
+
+function renderCash(){
+ const c=$("cashFilter").value;
+
+ $("cashList").innerHTML=[...db.transactions].reverse()
+ .filter(t=>!c||t.c===c)
+ .map(transactionCard).join("")||
+ '<div class="empty">Операций пока нет</div>';
+}
+
+/* ГЛАВНАЯ */
+
+function render(){
+ renderClients();
+ renderWallets();
+ renderOrders();
+ renderShipments();
+ renderCash();
+
+ $("cur").value=db.currency;
+
+ const c=db.currency;
+ const w=walletStats(c);
+ const os=db.orders.filter(o=>o.c===c);
+
+ const profit=os.reduce(
+  (s,o)=>s+orderStats(o).profit,0
+ );
+
+ const debt=os.reduce(
+  (s,o)=>s+Math.max(0,num(o.qty)*num(o.sale)-paid(o.id)),0
+ );
+
+ $("stats").innerHTML=[
+  ["Приход",w.income,"green"],
+  ["Расход",w.expense,"red"],
+  ["Прибыль по заказам",profit,profit>=0?"green":"red"],
+  ["Долги клиентов",debt,"red"]
+ ].map(([l,v,k])=>`
+  <div class="card">
+   <small>${l}</small>
+   <div class="big ${k}">${fmt(v,c)}</div>
+  </div>`).join("");
+
+ $("recent").innerHTML=[...db.orders].reverse()
+  .slice(0,3).map(orderCard).join("")||
+  '<div class="empty">Заказов пока нет</div>';
+
+ const cl=client(current);
+
+ if(cl){
+  const orders=db.orders.filter(o=>o.client===cl.id);
+  const ships=db.shipments.filter(s=>s.client===cl.id);
+
+  $("detailBody").innerHTML=`
+   <div class="card hero">
+    ${menu("client",cl.id)}
+
+    <h2>👤 ${esc(cl.name)}</h2>
+    <small>📞 ${esc(cl.phone||"Телефон не указан")}</small>
+
+    <p>Всего заказов: ${orders.length}</p>
+    <p>Всего отправок: ${ships.length}</p>
+
+    ${currenciesList.map(c=>{
+     const a=orders.filter(o=>o.c===c);
+     if(!a.length)return "";
+
+     return `<h3>${names[c]}</h3>`+
+      line("Сумма заказов",fmt(a.reduce(
+       (s,o)=>s+num(o.qty)*num(o.sale),0),c))+
+      line("Оплачено",fmt(a.reduce(
+       (s,o)=>s+paid(o.id),0),c),"green")+
+      line("Долг",fmt(a.reduce(
+       (s,o)=>s+Math.max(0,
+        num(o.qty)*num(o.sale)-paid(o.id)),0),c),"red");
+    }).join("")}
+
+    <button class="full" onclick="orderForm('${cl.id}')">
+     ＋ Заказ клиенту
+    </button>
+
+    <button class="full secondary"
+     onclick="shipmentForm(null,'${cl.id}')">
+     ＋ Отправка клиенту
+    </button>
+
+    <button class="full delete-btn"
+     onclick="deleteItem('client','${cl.id}')">
+     🗑 Удалить клиента
+    </button>
+   </div>
+
+   <h2>История покупок</h2>
+
+   ${[...orders].reverse().map(orderCard).join("")||
+    '<div class="empty">Покупок пока нет</div>'}
+
+   <h2>Отправки клиента</h2>
+
+   ${[...ships].reverse().map(shipmentCard).join("")||
+    '<div class="empty">Отправок пока нет</div>'}`;
+ }
+
+ renderWalletDetail();
+}
+
+$("cur").onchange=()=>{
+ db.currency=$("cur").value;
+ save();
+};
+
+/* РЕЗЕРВНАЯ КОПИЯ */
+
+$("backup").onclick=()=>{
+ const url=URL.createObjectURL(new Blob(
+  [JSON.stringify(db,null,2)],
+  {type:"application/json"}
+ ));
+
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="said-business-backup-"+today()+".json";
+
+ document.body.appendChild(a);
+ a.click();
+ a.remove();
+
+ setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+
+$("restore").onchange=async e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+
+ try{
+  const d=JSON.parse(await f.text());
+
+  if(!Array.isArray(d.clients)||
+   !Array.isArray(d.orders)||
+   !Array.isArray(d.transactions)||
+   !currenciesList.includes(d.currency)){
+   throw Error();
+  }
+
+  if(d.shipments!==undefined&&!Array.isArray(d.shipments)){
+   throw Error();
+  }
+
+  if(confirm("Заменить текущие данные резервной копией?")){
+   db=d;
+   if(!db.shipments)db.shipments=[];
+   current=null;
+   save();
+   go("home");
+  }
+
+ }catch(e){
+  alert("Неверный файл копии");
+ }
+
+ e.target.value="";
+};
+
+render();
+</script>
+
+</body>
+</html>
